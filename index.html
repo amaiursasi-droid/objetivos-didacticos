@@ -92,6 +92,8 @@ section.view{display:none}section.view.on{display:block}
 .sa h3{margin-top:4px}.sa ol,.sa ul{margin:.3em 0 .8em;padding-left:1.3em}.sa li{margin-bottom:4px}
 .reto{background:var(--hl);color:#16181d;border-radius:10px;padding:10px 12px;margin:8px 0 12px}
 .steps{border-left:5px solid var(--red)}
+.okb{display:none;min-height:40px;padding:6px 12px;font-size:14.5px;margin-top:8px;margin-right:6px;background:var(--blue);color:#fff}
+.ev ul{margin:.2em 0 .6em;padding-left:1.2em}.ev .big{font-family:"Familjen Grotesk",sans-serif;font-size:20px;font-weight:700;margin:0 0 6px}
 .fixb{display:none;min-height:40px;padding:6px 12px;font-size:14.5px;margin-top:8px;background:var(--red);color:#fff}
 .fix{display:none;margin-top:8px;background:var(--card);border-radius:10px;padding:12px 14px}
 .fix.on{display:block}
@@ -223,9 +225,9 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
    </div>
   </div>
  </div>
- <div class="obj"><label for="o1"><span class="tag">C</span>Objetivo conceptual</label><textarea id="o1" placeholder="Empieza por un verbo en infinitivo: Identificar…, Explicar…"></textarea><div class="live" id="l1"></div><button class="fixb" id="f1" data-i="0">Completar lo que falta</button><div class="fix" id="x1" aria-live="polite"></div></div>
- <div class="obj"><label for="o2"><span class="tag">P</span>Objetivo procedimental</label><textarea id="o2" placeholder="Clasificar…, Medir…, Experimentar…"></textarea><div class="live" id="l2"></div><button class="fixb" id="f2" data-i="1">Completar lo que falta</button><div class="fix" id="x2" aria-live="polite"></div></div>
- <div class="obj"><label for="o3"><span class="tag">A</span>Objetivo actitudinal</label><textarea id="o3" placeholder="Valorar…, Respetar…, Colaborar…"></textarea><div class="live" id="l3"></div><button class="fixb" id="f3" data-i="2">Completar lo que falta</button><div class="fix" id="x3" aria-live="polite"></div></div>
+ <div class="obj"><label for="o1"><span class="tag">C</span>Objetivo conceptual</label><textarea id="o1" placeholder="Empieza por un verbo en infinitivo: Identificar…, Explicar…"></textarea><div class="live" id="l1"></div><button class="okb" id="k1" data-i="0">¿Está bien?</button><button class="fixb" id="f1" data-i="0">Completar lo que falta</button><div class="fix" id="x1" aria-live="polite"></div></div>
+ <div class="obj"><label for="o2"><span class="tag">P</span>Objetivo procedimental</label><textarea id="o2" placeholder="Clasificar…, Medir…, Experimentar…"></textarea><div class="live" id="l2"></div><button class="okb" id="k2" data-i="1">¿Está bien?</button><button class="fixb" id="f2" data-i="1">Completar lo que falta</button><div class="fix" id="x2" aria-live="polite"></div></div>
+ <div class="obj"><label for="o3"><span class="tag">A</span>Objetivo actitudinal</label><textarea id="o3" placeholder="Valorar…, Respetar…, Colaborar…"></textarea><div class="live" id="l3"></div><button class="okb" id="k3" data-i="2">¿Está bien?</button><button class="fixb" id="f3" data-i="2">Completar lo que falta</button><div class="fix" id="x3" aria-live="polite"></div></div>
  <div class="row">
   <button class="pri" id="b-ai" style="display:none">Corregir con Claude</button>
   <button class="sec" id="b-model">Ver objetivos de ejemplo</button>
@@ -390,7 +392,7 @@ const drafts=store.get("drafts",{});
 const verbOf=t=>{const w=t.trim().toLowerCase().replace(/^[¿¡"«]+/,"");for(const [v,i] of BV){if(w.startsWith(v))return i}return -1};
 const miss=[{},{},{}];
 const live=(i)=>{const t=tx[i].value.trim(),el=document.getElementById("l"+(i+1));
- if(!t){el.innerHTML="";miss[i]={};document.getElementById("f"+(i+1)).style.display="none";document.getElementById("x"+(i+1)).classList.remove("on");return}
+ if(!t){el.innerHTML="";miss[i]={};document.getElementById("k"+(i+1)).style.display="none";document.getElementById("f"+(i+1)).style.display="none";document.getElementById("x"+(i+1)).classList.remove("on");return}
  const first=t.split(/\s+/)[0].toLowerCase().replace(/[^a-záéíóúñü]/g,"");
  const ck=[
   [/(ar|er|ir)$/.test(first),"Empieza por infinitivo","No empieza por un verbo en infinitivo"],
@@ -404,6 +406,7 @@ const live=(i)=>{const t=tx[i].value.trim(),el=document.getElementById("l"+(i+1)
  el.innerHTML=ck.map(([y,a,n])=>`<span class="${y?"y":"n"}">${esc(y?a:n)}</span>`).join("")+(b>=0?`<span>Bloom: ${LV[b].n}</span>`:"");
  miss[i]={infinitivo:!ck[0][0],profesor:!ck[1][0],vago:!ck[2][0],actividad:!ck[3][0],contenido:!ck[4][0],contexto:!ck[5][0]};
  document.getElementById("f"+(i+1)).style.display=Object.values(miss[i]).some(Boolean)?"inline-block":"none";
+ document.getElementById("k"+(i+1)).style.display="inline-block";
 };
 tx.forEach((t,i)=>t.addEventListener("input",()=>{live(i);if(cur){drafts[cur.id]=tx.map(x=>x.value);store.set("drafts",drafts)}}));
 const pick=id=>{cur=SC.find(s=>s.id===id);
@@ -445,7 +448,7 @@ const aiBtn=document.getElementById("b-ai"),aiOut=document.getElementById("ai-ou
 aiNote.textContent="Usa las comprobaciones automáticas y los objetivos de ejemplo para autocorregirte.";
 let sample=null,ctrl=null;
 (async()=>{try{sample=await window.claude?.use?.("sample")}catch(e){sample=null}
- if(sample){aiBtn.style.display="";aiNote.textContent="«Corregir con Claude» revisa tus tres objetivos con los criterios del tema. «Completar lo que falta» parte de lo que has escrito y añade lo que le falta."}})();
+ if(sample){aiBtn.style.display="";aiNote.textContent="«Corregir con Claude» revisa tus tres objetivos con los criterios del tema. «¿Está bien?» te dice si un objetivo es correcto y «Completar lo que falta» añade lo que le falte."}})();
 const CX={
  helado:["a partir de experimentos sencillos con hielo y agua en el aula","mediante la medición de temperaturas con un termómetro","en situaciones de la vida cotidiana, como conservar un helado en una excursión"],
  plantas:["a partir de la observación de las plantas del patio del colegio","mediante el uso de una lupa y una clave sencilla","para elaborar una guía ilustrada de las plantas del patio"],
@@ -495,6 +498,45 @@ Responde SOLO con JSON: {"explicacion":"1 frase sobre qué le faltaba","versione
  }catch(e){if(e?.code==="not_granted"){sample=null;aiBtn.style.display="none"}localFix(i)}
  finally{btn.disabled=false}
 };
+const TV={C:"identificar describir diferenciar distinguir explicar nombrar reconocer recordar listar localizar denominar definir señalar interpretar resumir ejemplificar relacionar establecer conocer",P:"observar comparar clasificar medir inferir predecir formular manipular experimentar construir registrar comprobar analizar diseñar elaborar utilizar usar aplicar simular investigar representar ordenar",A:"valorar apreciar colaborar trabajar mostrar respetar tolerar aceptar disfrutar adoptar cuidar participar interesarse promover asumir"};
+const typeOf=t=>{const f=t.trim().split(/\s+/)[0].toLowerCase().replace(/[^a-záéíóúñü]/g,"");for(const k in TV)if(TV[k].split(" ").includes(f))return k;return ""};
+const stems=x=>new Set((x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[a-zñ]{5,}/g)||[]).map(w=>w.slice(0,5)));
+const STOP=new Set(["parti","media","situa","entor","cotid","relac","difer","segun","traves","sobre","entre","desde"]);
+const evBox=(i,html)=>{const box=document.getElementById("x"+(i+1));box.innerHTML=`<div class="ev">${html}</div>`;box.classList.add("on")};
+const model=i=>{const m=(cur.m||[]).find(x=>x[0].startsWith("CPA"[i]));return m?`<p class="muted" style="margin:6px 0 0"><b>Para comparar, un ejemplo del mismo tipo:</b> ${esc(m[2])}</p>`:""};
+const localEval=i=>{const t=tx[i].value.trim(),m=miss[i],want="CPA"[i],got=typeOf(t);
+ const good=[],bad=[];
+ const st=["infinitivo","profesor","vago","actividad","contenido","contexto"].filter(k=>m[k]).map(k=>MSG[k]);
+ if(!st.length)good.push("Tiene la estructura completa: verbo en infinitivo + contenido + contexto.");else bad.push("Le falta "+st.join(" y ")+".");
+ if(got===want)good.push("El verbo encaja con un objetivo "+CPAN[want].toLowerCase()+".");
+ else if(got)bad.push("El verbo parece de un objetivo "+CPAN[got].toLowerCase()+", y aquí se pide uno "+CPAN[want].toLowerCase()+". Prueba con: "+VS[want].join(", ")+".");
+ const free=cur.id==="libre",sa=SA[cur.id];
+ const ref=free?document.getElementById("f-saber").value+" "+document.getElementById("f-desc").value:cur.s+" "+(sa?sa.r+" "+sa.t.join(" "):"");
+ const a=stems(t),r=stems(ref);const shared=[...a].filter(x=>r.has(x)&&!STOP.has(x));
+ if(ref.trim()){if(shared.length)good.push("Está relacionado con el saber básico y la situación.");else bad.push("No veo relación clara con el saber básico o las tareas de esta situación.")}
+ const b=verbOf(t);if(b>=0)good.push("Nivel de Bloom: "+LV[b].n+".");
+ const ok=!bad.length;
+ evBox(i,`<p class="big" style="color:${ok?"var(--ok)":"var(--red)"}">${ok?"Está bien redactado":"Se puede mejorar"}</p>${good.length?`<b>Lo que está bien:</b><ul>${good.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${bad.length?`<b>Lo que mejorar:</b><ul>${bad.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${model(i)}<p class="muted" style="margin:8px 0 0">Esta revisión es automática y orientativa. Hay muchas formas correctas de redactar un objetivo.</p>`);
+};
+const aiEval=async i=>{const btn=document.getElementById("k"+(i+1));const free=cur.id==="libre",sa=SA[cur.id];
+ const prompt=`Eres profesor/a de Didáctica de las Ciencias en el grado de Maestro en Educación Primaria (España, LOMLOE). Evalúa si este objetivo didáctico ${({C:"conceptual",P:"procedimental",A:"actitudinal"})["CPA"[i]]} está bien redactado, con tono cercano. Sé honesto: si está bien, dilo claramente aunque se pudiera matizar.
+Objetivo: "${tx[i].value.trim()}"
+Curso: ${free?document.getElementById("f-curso").value:cur.c}
+Situación: ${free?document.getElementById("f-desc").value:(sa?sa.p+" Reto: "+sa.r+" Tareas: "+sa.t.join(" | "):"")}
+Saber básico: ${free?document.getElementById("f-saber").value:cur.s}
+Criterios de evaluación: ${free?document.getElementById("f-crit").value:cur.k.map(k=>CRIT[k]).join(" ")}
+Comprueba: redactado desde el alumno; capacidad y no actividad; verbo en infinitivo observable + contenido + contexto; relación con el saber y con algún criterio; tipo C/P/A pedido; nivel de Bloom adecuado a la edad; claridad y corrección (tildes, redundancias).
+Responde SOLO con JSON: {"valoracion":"bien|mejorable|incorrecto","resumen":"1 frase clara","bien":["puntos fuertes"],"mejorar":["qué cambiar; vacío si nada"],"criterio":"qué criterio de evaluación lo respalda, resumido","bloom":"nivel","tipo_real":"C|P|A"}`;
+ btn.disabled=true;evBox(i,"<p class='muted' style='margin:0'>Revisando…</p>");
+ try{const r=await sample.json(prompt,{modelTier:"default"});
+  const v=["bien","mejorable","incorrecto"].includes(r?.valoracion)?r.valoracion:"mejorable";
+  const L={bien:"Está bien redactado",mejorable:"Se puede mejorar",incorrecto:"No es correcto todavía"};
+  const li=a=>(Array.isArray(a)?a:[]).map(x=>`<li>${esc(x)}</li>`).join("");
+  evBox(i,`<p class="big" style="color:${v==="bien"?"var(--ok)":"var(--red)"}">${L[v]}</p><p>${esc(r.resumen||"")}</p>${li(r.bien)?`<b>Lo que está bien:</b><ul>${li(r.bien)}</ul>`:""}${li(r.mejorar)?`<b>Lo que mejorar:</b><ul>${li(r.mejorar)}</ul>`:""}<p class="muted" style="margin:4px 0 0">Tipo: ${esc(CPAN[r.tipo_real]||r.tipo_real||"—")} · Bloom: ${esc(r.bloom||"—")}${r.criterio?" · Criterio: "+esc(r.criterio):""}</p>${model(i)}`);
+ }catch(e){if(e?.code==="not_granted"){sample=null;aiBtn.style.display="none"}localEval(i)}
+ finally{btn.disabled=false}
+};
+document.querySelectorAll(".okb").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;sample?aiEval(i):localEval(i)});
 document.querySelectorAll(".fixb").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;sample?aiFix(i):localFix(i)});
 aiBtn.onclick=async()=>{
  const objs=tx.map((t,i)=>({tipo_pedido:"CPA"[i],texto:t.value.trim()})).filter(o=>o.texto);
