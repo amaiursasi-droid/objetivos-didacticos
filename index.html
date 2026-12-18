@@ -13,7 +13,7 @@
 <meta property="og:locale" content="es_ES">
 <meta name="robots" content="index,follow">
 <meta name="google-site-verification" content="Z30lxAfRZjQxU-UM7zyRnrndJ9ry50yDzFWuKVpHOC4" />
-<meta name="claude:search" content="Página de práctica para aprender a redactar objetivos didácticos de situaciones de aprendizaje de Ciencias Naturales en Educación Primaria. Incluye una guía con la fórmula verbo + contenido + contexto, una pirámide de Bloom con verbos, cuestionarios para detectar errores, clasificar verbos por nivel y objetivos en conceptuales, procedimentales o actitudinales, y situaciones de aprendizaje donde se redactan objetivos y se reciben correcciones. Parece un cuaderno de prácticas corregido con boli rojo.">
+<meta name="claude:search" content="Página de práctica para aprender a redactar objetivos didácticos de situaciones de aprendizaje de Ciencias Naturales en Educación Primaria. Incluye una guía con la fórmula verbo + contenido + contexto, una pirámide de Bloom con verbos, cuestionarios para detectar errores, clasificar verbos por nivel y objetivos en conceptuales, procedimentales o actitudinales, y situaciones de aprendizaje donde se redactan objetivos a partir de un reto, unas tareas, el saber y los criterios, y se reciben correcciones. Parece un cuaderno de prácticas corregido con boli rojo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -87,6 +87,11 @@ section.view{display:none}section.view.on{display:block}
 .ctx ul{margin:.3em 0 0;padding-left:1.2em}
 .tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--hl);color:#16181d;margin-right:6px}
 .obj{margin-bottom:16px}
+.sa{margin-bottom:18px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.sa{grid-template-columns:minmax(0,1fr)}}
+.sa h3{margin-top:4px}.sa ol,.sa ul{margin:.3em 0 .8em;padding-left:1.3em}.sa li{margin-bottom:4px}
+.reto{background:var(--hl);color:#16181d;border-radius:10px;padding:10px 12px;margin:8px 0 12px}
+.steps{border-left:5px solid var(--red)}
 .obj label{font-weight:700;display:block;margin-bottom:4px}
 textarea,input,select{font:inherit;font-size:16px;width:100%;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink)}
 textarea{min-height:76px;resize:vertical}
@@ -183,11 +188,33 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 
 <section class="view band" id="redacta"><div class="wrap">
  <h2>Redacta tus objetivos</h2>
- <p>Elige una situación de aprendizaje, lee el saber y los criterios, y escribe un objetivo conceptual, uno procedimental y uno actitudinal. Mientras escribes verás comprobaciones automáticas; después pide la corrección o compara con el ejemplo.</p>
+ <p>Elige una situación de aprendizaje, lee qué se plantea, el reto, las tareas, el saber y los criterios, y escribe un objetivo conceptual, uno procedimental y uno actitudinal. Mientras escribes verás comprobaciones automáticas; después pide la corrección o compara con el ejemplo.</p>
  <div class="scen" id="scen"></div>
  <div class="ctx">
-  <div class="card"><span class="tag" id="s-curso"></span><h3 id="s-tit" style="display:inline"></h3><p style="margin-top:10px"><b>Saber básico:</b> <span id="s-saber"></span></p><div id="s-libre" style="display:none"><label for="f-saber"><b>Tu saber básico</b></label><textarea id="f-saber" placeholder="Pega aquí el saber de tu decreto"></textarea><label for="f-crit" style="display:block;margin-top:8px"><b>Tus criterios de evaluación</b></label><textarea id="f-crit" placeholder="Pega aquí los criterios"></textarea><label for="f-curso" style="display:block;margin-top:8px"><b>Curso</b></label><input id="f-curso" placeholder="p. ej. 4.º de Primaria"></div></div>
+  <div class="card"><span class="tag" id="s-curso"></span><h3 id="s-tit" style="display:inline"></h3><p style="margin-top:10px"><b>Saber básico:</b> <span id="s-saber"></span></p><div id="s-libre" style="display:none"><label for="f-saber"><b>Tu saber básico</b></label><textarea id="f-saber" placeholder="Pega aquí el saber de tu decreto"></textarea><label for="f-crit" style="display:block;margin-top:8px"><b>Tus criterios de evaluación</b></label><textarea id="f-crit" placeholder="Pega aquí los criterios"></textarea><label for="f-curso" style="display:block;margin-top:8px"><b>Curso</b></label><input id="f-curso" placeholder="p. ej. 4.º de Primaria"><label for="f-desc" style="display:block;margin-top:8px"><b>Describe tu situación de aprendizaje</b></label><textarea id="f-desc" placeholder="Qué problema o reto se plantea, producto final, tareas…"></textarea></div></div>
   <div class="card"><b>Criterios de evaluación:</b><ul id="s-crit"></ul></div>
+ </div>
+ <div class="card sa" id="s-sa">
+  <div>
+   <h3>La situación de aprendizaje</h3>
+   <p id="s-desc"></p>
+   <div class="reto"><b>Reto o producto final:</b> <span id="s-reto"></span></div>
+   <p><b>Duración:</b> <span id="s-ses"></span></p>
+   <b>Tareas que hará el alumnado:</b><ol id="s-tar"></ol>
+  </div>
+  <div>
+   <div class="card steps" style="background:var(--bg)">
+    <h3>Del contexto al objetivo, paso a paso</h3>
+    <ol>
+     <li>Mira el <b>reto</b>: ¿qué tendrá que saber y saber hacer el alumnado para conseguirlo?</li>
+     <li>Elige una <b>tarea</b> y pregúntate qué capacidad desarrolla. Esa capacidad es tu <b>verbo</b>.</li>
+     <li>El <b>contenido</b> sale del saber básico.</li>
+     <li>El <b>contexto</b> sale de la tarea o de la situación («a partir de…», «mediante…»).</li>
+     <li>Compruébalo con un <b>criterio de evaluación</b>: ¿lo podrías observar y medir?</li>
+    </ol>
+    <b>Preguntas que te ayudan:</b><ul id="s-guia"></ul>
+   </div>
+  </div>
  </div>
  <div class="obj"><label for="o1"><span class="tag">C</span>Objetivo conceptual</label><textarea id="o1" placeholder="Empieza por un verbo en infinitivo: Identificar…, Explicar…"></textarea><div class="live" id="l1"></div></div>
  <div class="obj"><label for="o2"><span class="tag">P</span>Objetivo procedimental</label><textarea id="o2" placeholder="Clasificar…, Medir…, Experimentar…"></textarea><div class="live" id="l2"></div></div>
@@ -258,6 +285,15 @@ const SC=[
  {id:"cambios",t:"Cambios sin vuelta atrás",c:"5.º de Primaria",s:"Los cambios reversibles e irreversibles que experimenta la materia desde un estado inicial a uno final identificando los procesos y transformaciones que experimenta en situaciones de la vida cotidiana.",k:[1,2],m:[["C","Analizar","Diferenciar cambios reversibles e irreversibles de la materia en situaciones cotidianas como cocinar, congelar o quemar."],["P","Evaluar","Formular hipótesis y comprobar mediante experimentos sencillos si un cambio en un material es reversible o irreversible."],["A","—","Respetar las normas de seguridad y el cuidado del material durante los experimentos en el aula."]]},
  {id:"libre",t:"Modo libre",c:"Tu curso",s:"",k:[],m:[]}
 ];
+const SA={
+ helado:{p:"Es junio y, en la excursión de fin de curso, los helados de la nevera portátil se han derretido antes de la comida. El alumnado se pregunta por qué ha pasado y cómo evitarlo la próxima vez.",r:"Diseñar y probar una «nevera casera» con materiales reciclados que mantenga un cubito de hielo sin derretirse el mayor tiempo posible, y presentarla a la clase.",ses:"6 sesiones de 50 minutos, en equipos de 4.",t:["Lluvia de ideas: ¿por qué se derrite el helado? Ideas previas en un mural.","Experimento: calentar y enfriar agua y observar los cambios de estado (fusión, solidificación, evaporación).","Medir con termómetro la temperatura del agua en distintos recipientes cada 5 minutos y registrarla en una tabla.","Probar qué materiales (lana, papel de aluminio, corcho, metal, plástico) conservan mejor el frío.","Construir la nevera casera, comprobar cuánto aguanta el hielo y proponer en casa ideas para ahorrar energía."],g:["¿Qué tienen que saber explicar sobre los cambios de estado?","¿Qué destreza científica practican al medir y comparar materiales?","¿Qué actitud sobre el uso de la energía quieres que desarrollen?"]},
+ plantas:{p:"El colegio va a renovar el jardín del patio y la dirección pide ayuda a 4.º para saber qué plantas hay y cuáles conviene conservar.",r:"Elaborar una guía ilustrada de las plantas del patio, con una ficha por planta, para la biblioteca del colegio.",ses:"5 sesiones de 50 minutos, en parejas.",t:["Salida al patio: observar y fotografiar o dibujar las plantas.","Observar con lupa hojas, tallos y flores y anotar sus partes.","Investigar cómo obtiene energía cada planta (fotosíntesis) y cómo se reproduce.","Clasificar las plantas con una clave sencilla (tipo de tallo, hoja, con o sin flor).","Redactar las fichas, montar la guía y acordar normas para cuidar el jardín."],g:["¿Qué deben saber describir de las plantas?","¿Qué procedimiento usan para ordenarlas?","¿Qué actitud hacia el entorno del colegio quieres fomentar?"]},
+ botella:{p:"La clase recibe un vídeo de un ecosistema cerrado en una botella que lleva años vivo sin abrirse. ¿Cómo es posible?",r:"Montar un terrario por equipos, observarlo durante tres semanas y explicar en una exposición cómo se mantiene su equilibrio.",ses:"7 sesiones repartidas en tres semanas.",t:["Ver el vídeo y formular preguntas e hipótesis sobre cómo sobrevive el ecosistema.","Diferenciar factores bióticos (plantas, musgo, insectos) y abióticos (luz, agua, tierra, temperatura).","Montar el terrario y registrar cambios en un cuaderno de campo cada semana.","Analizar qué pasa si se cambia un factor (menos luz, más agua) y sacar conclusiones.","Exponer los resultados y debatir sobre la biodiversidad de un parque o río cercano."],g:["¿Qué relaciones entre seres vivos y medio deben comprender?","¿Qué destrezas de observación y registro practican?","¿Qué actitud hacia la biodiversidad buscas?"]},
+ planeta:{p:"El ayuntamiento lanza un concurso escolar: «Ideas para un barrio más sostenible». La clase de 6.º decide participar analizando el consumo de su propio colegio.",r:"Presentar al ayuntamiento una campaña con medidas concretas para reducir el consumo de agua, energía y residuos en el colegio.",ses:"8 sesiones de 50 minutos, en equipos.",t:["Buscar noticias de buenos y malos usos de los recursos naturales y comentarlas.","Recoger datos del colegio: luces encendidas, grifos, papeleras y residuos durante una semana.","Analizar los datos en gráficos y relacionarlos con sus consecuencias en los ecosistemas.","Proponer medidas y elaborar carteles y un decálogo para la campaña.","Aplicar las medidas durante dos semanas y valorar si han funcionado."],g:["¿Qué consecuencias de la actividad humana deben saber explicar?","¿Qué procedimiento usan para analizar la situación?","¿Qué hábitos quieres que adopten?"]},
+ palanca:{p:"El conserje necesita subir cajas pesadas de material al escenario para el festival y pide ideas a 5.º para hacerlo con menos esfuerzo.",r:"Construir maquetas de máquinas simples (palanca, polea, plano inclinado) y demostrar cuál ayuda más a mover una carga.",ses:"6 sesiones de 50 minutos, en equipos de 3.",t:["Empujar, tirar y usar imanes para distinguir fuerzas de contacto y a distancia.","Buscar máquinas simples en objetos cotidianos (tijeras, balancín, rampa, persiana).","Experimentar con una regla y una goma como palanca, cambiando el punto de apoyo.","Medir con un dinamómetro la fuerza necesaria con y sin máquina simple y registrarla.","Construir la maqueta en equipo y explicarla al conserje."],g:["¿Qué deben saber diferenciar sobre las fuerzas?","¿Qué experimento les permite comprobar el efecto de las máquinas?","¿Cómo quieres que trabajen en equipo?"]},
+ cuerpo:{p:"Antes de la semana de la salud del colegio, la clase observa que muchos compañeros llegan sin desayunar y cansados. Se preguntan qué necesita el cuerpo para funcionar bien.",r:"Crear un «manual de instrucciones del cuerpo humano» con consejos de salud y presentarlo a las familias.",ses:"6 sesiones de 50 minutos.",t:["Ideas previas: dibujar por dentro el cuerpo humano.","Identificar las funciones de nutrición, relación y reproducción con ejemplos.","Localizar en una silueta los órganos principales de cada función.","Registrar durante una semana su desayuno, ejercicio y horas de sueño.","Relacionar esos hábitos con las funciones vitales y escribir el manual."],g:["¿Qué funciones vitales deben identificar?","¿Qué relación con los hábitos de salud deben establecer?","¿Qué hábito saludable quieres que valoren?"]},
+ cambios:{p:"En el taller de cocina de clase se prepara chocolate fundido, gelatina y tostadas. Un alumno pregunta: «¿Podemos volver a tener el pan sin tostar?».",r:"Elaborar un mural-clasificador de cambios reversibles e irreversibles con fotos de los experimentos realizados.",ses:"5 sesiones de 50 minutos, en equipos.",t:["Observar qué ocurre al fundir chocolate, congelar agua, tostar pan y quemar papel (con el docente).","Formular hipótesis: ¿se puede volver al estado inicial?","Comprobar las hipótesis con experimentos sencillos y registrar los resultados.","Clasificar los cambios en reversibles e irreversibles.","Montar el mural y acordar normas de seguridad para el laboratorio."],g:["¿Qué deben saber diferenciar entre cambios?","¿Qué pasos del método científico practican?","¿Qué actitud de seguridad y cuidado del material quieres fomentar?"]}
+};
 const O=["Está bien redactado","Está redactado desde el profesor","Es una actividad, no un resultado","Verbo vago, no se puede medir","Nivel no adecuado a la edad","Mezcla demasiados contenidos"];
 const ERR=[
  ["Enseñar a los alumnos los estados de la materia.","",1,"Describe lo que hace el profesor. El sujeto debe ser el alumno.","Identificar los tres estados de la materia en sustancias de la vida cotidiana."],
@@ -369,12 +405,15 @@ const pick=id=>{cur=SC.find(s=>s.id===id);
  document.getElementById("s-libre").style.display=free?"":"none";
  document.getElementById("s-crit").innerHTML=free?"<li>Escribe tus criterios a la izquierda.</li>":cur.k.map(k=>`<li>${esc(CRIT[k])}</li>`).join("");
  document.getElementById("b-model").style.display=free?"none":"";
+ const sa=SA[id];document.getElementById("s-sa").style.display=sa?"":"none";
+ if(sa){document.getElementById("s-desc").textContent=sa.p;document.getElementById("s-reto").textContent=sa.r;document.getElementById("s-ses").textContent=sa.ses;
+  document.getElementById("s-tar").innerHTML=sa.t.map(x=>`<li>${esc(x)}</li>`).join("");document.getElementById("s-guia").innerHTML=sa.g.map(x=>`<li>${esc(x)}</li>`).join("")}
  const d=drafts[id]||["","",""];tx.forEach((t,i)=>{t.value=d[i]||"";live(i)});
  document.getElementById("ai-out").classList.remove("on");document.getElementById("model-out").classList.remove("on");
  store.set("scen",id);
 };
 scenBox.querySelectorAll("button").forEach(b=>b.onclick=()=>pick(b.dataset.id));
-["f-saber","f-crit","f-curso"].forEach(k=>{const el=document.getElementById(k);el.value=store.get(k,"");el.oninput=()=>store.set(k,el.value)});
+["f-saber","f-crit","f-curso","f-desc"].forEach(k=>{const el=document.getElementById(k);el.value=store.get(k,"");el.oninput=()=>store.set(k,el.value)});
 pick(store.get("scen","helado"));
 
 document.getElementById("b-model").onclick=()=>{const m=document.getElementById("model-out");
@@ -401,7 +440,7 @@ aiBtn.onclick=async()=>{
  const objs=tx.map((t,i)=>({tipo_pedido:"CPA"[i],texto:t.value.trim()})).filter(o=>o.texto);
  if(!objs.length){aiOut.innerHTML="<p>Escribe al menos un objetivo.</p>";aiOut.classList.add("on");return}
  const free=cur.id==="libre";
- const ctx={curso:free?document.getElementById("f-curso").value:cur.c,saber:free?document.getElementById("f-saber").value:cur.s,criterios:free?document.getElementById("f-crit").value:cur.k.map(k=>CRIT[k]).join("\n")};
+ const ctx={curso:free?document.getElementById("f-curso").value:cur.c,saber:free?document.getElementById("f-saber").value:cur.s,criterios:free?document.getElementById("f-crit").value:cur.k.map(k=>CRIT[k]).join("\n"),sit:free?document.getElementById("f-desc").value:(SA[cur.id]?SA[cur.id].p+" Reto: "+SA[cur.id].r+" Tareas: "+SA[cur.id].t.join(" | "):"")};
  const prompt=`Eres profesor/a de Didáctica de las Ciencias de la Naturaleza en el grado de Maestro en Educación Primaria (España, LOMLOE). Corrige, en español y con tono cercano y formativo, los objetivos didácticos que ha redactado un/a estudiante para una situación de aprendizaje.
 
 Criterios de corrección (del tema que estudia):
@@ -414,6 +453,8 @@ Criterios de corrección (del tema que estudia):
 7. Predominio: C conceptual, P procedimental o A actitudinal; comprueba si coincide con el tipo pedido.
 
 Situación: curso ${ctx.curso||"no indicado"}.
+Descripción de la situación de aprendizaje: ${ctx.sit||"no indicada"}
+(Valora también si los objetivos encajan con el reto y las tareas; en la propuesta usa ese contexto.)
 Saber básico: ${ctx.saber||"no indicado"}
 Criterios de evaluación:
 ${ctx.criterios||"no indicados"}
