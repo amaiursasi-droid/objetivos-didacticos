@@ -501,7 +501,7 @@ Responde SOLO con JSON: {"explicacion":"1 frase sobre qué le faltaba","versione
 const TV={C:"identificar describir diferenciar distinguir explicar nombrar reconocer recordar listar localizar denominar definir señalar interpretar resumir ejemplificar relacionar establecer conocer",P:"observar comparar clasificar medir inferir predecir formular manipular experimentar construir registrar comprobar analizar diseñar elaborar utilizar usar aplicar simular investigar representar ordenar",A:"valorar apreciar colaborar trabajar mostrar respetar tolerar aceptar disfrutar adoptar cuidar participar interesarse promover asumir"};
 const typeOf=t=>{const f=t.trim().split(/\s+/)[0].toLowerCase().replace(/[^a-záéíóúñü]/g,"");for(const k in TV)if(TV[k].split(" ").includes(f))return k;return ""};
 const stems=x=>new Set((x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[a-zñ]{5,}/g)||[]).map(w=>w.slice(0,5)));
-const STOP=new Set(["parti","media","situa","entor","cotid","relac","difer","segun","traves","sobre","entre","desde"]);
+const STOP=new Set(["parti","media","situa","entor","cotid","relac","difer","segun","trave","sobre","entre","desde","coleg","patio","clase","alumn","ejemp","senci","propi","difer","eleme","prese","traba","equip","clasi","ident","descr","expli","obser","compa","valor","respe","cuida","elabo","distin","media","grupo","cuade","sesio","momen","aprend","perso"]);
 const evBox=(i,html)=>{const box=document.getElementById("x"+(i+1));box.innerHTML=`<div class="ev">${html}</div>`;box.classList.add("on")};
 const model=i=>{const m=(cur.m||[]).find(x=>x[0].startsWith("CPA"[i]));return m?`<p class="muted" style="margin:6px 0 0"><b>Para comparar, un ejemplo del mismo tipo:</b> ${esc(m[2])}</p>`:""};
 const localEval=i=>{const t=tx[i].value.trim(),m=miss[i],want="CPA"[i],got=typeOf(t);
@@ -511,9 +511,12 @@ const localEval=i=>{const t=tx[i].value.trim(),m=miss[i],want="CPA"[i],got=typeO
  if(got===want)good.push("El verbo encaja con un objetivo "+CPAN[want].toLowerCase()+".");
  else if(got)bad.push("El verbo parece de un objetivo "+CPAN[got].toLowerCase()+", y aquí se pide uno "+CPAN[want].toLowerCase()+". Prueba con: "+VS[want].join(", ")+".");
  const free=cur.id==="libre",sa=SA[cur.id];
- const ref=free?document.getElementById("f-saber").value+" "+document.getElementById("f-desc").value:cur.s+" "+(sa?sa.r+" "+sa.t.join(" "):"");
- const a=stems(t),r=stems(ref);const shared=[...a].filter(x=>r.has(x)&&!STOP.has(x));
- if(ref.trim()){if(shared.length)good.push("Está relacionado con el saber básico y la situación.");else bad.push("No veo relación clara con el saber básico o las tareas de esta situación.")}
+ const saber=free?document.getElementById("f-saber").value:cur.s;
+ const situ=free?document.getElementById("f-desc").value:(sa?sa.p+" "+sa.r+" "+sa.t.join(" "):"");
+ const a=[...stems(t)].filter(x=>!STOP.has(x));
+ const hit=ref=>{const r=stems(ref);return a.filter(x=>r.has(x))};
+ if(saber.trim()){if(hit(saber).length)good.push("Su contenido está relacionado con el saber básico.");else bad.push("Su contenido no parece salir del saber básico de esta situación.")}
+ if(situ.trim()){if(hit(situ).length)good.push("Encaja con la situación: se trabaja en el reto o en alguna tarea.");else bad.push("No veo en qué tarea o parte del reto de esta situación se trabajaría. Usa una tarea como contexto.")}
  const b=verbOf(t);if(b>=0)good.push("Nivel de Bloom: "+LV[b].n+".");
  const ok=!bad.length;
  evBox(i,`<p class="big" style="color:${ok?"var(--ok)":"var(--red)"}">${ok?"Está bien redactado":"Se puede mejorar"}</p>${good.length?`<b>Lo que está bien:</b><ul>${good.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${bad.length?`<b>Lo que mejorar:</b><ul>${bad.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${model(i)}<p class="muted" style="margin:8px 0 0">Esta revisión es automática y orientativa. Hay muchas formas correctas de redactar un objetivo.</p>`);
@@ -525,14 +528,14 @@ Curso: ${free?document.getElementById("f-curso").value:cur.c}
 Situación: ${free?document.getElementById("f-desc").value:(sa?sa.p+" Reto: "+sa.r+" Tareas: "+sa.t.join(" | "):"")}
 Saber básico: ${free?document.getElementById("f-saber").value:cur.s}
 Criterios de evaluación: ${free?document.getElementById("f-crit").value:cur.k.map(k=>CRIT[k]).join(" ")}
-Comprueba: redactado desde el alumno; capacidad y no actividad; verbo en infinitivo observable + contenido + contexto; relación con el saber y con algún criterio; tipo C/P/A pedido; nivel de Bloom adecuado a la edad; claridad y corrección (tildes, redundancias).
-Responde SOLO con JSON: {"valoracion":"bien|mejorable|incorrecto","resumen":"1 frase clara","bien":["puntos fuertes"],"mejorar":["qué cambiar; vacío si nada"],"criterio":"qué criterio de evaluación lo respalda, resumido","bloom":"nivel","tipo_real":"C|P|A"}`;
+Comprueba: redactado desde el alumno; si encaja con ESTA situación de aprendizaje (se trabaja en el reto o en alguna de sus tareas; si no encaja, no puede ser "bien"); capacidad y no actividad; verbo en infinitivo observable + contenido + contexto; relación con el saber y con algún criterio; tipo C/P/A pedido; nivel de Bloom adecuado a la edad; claridad y corrección (tildes, redundancias).
+Responde SOLO con JSON: {"valoracion":"bien|mejorable|incorrecto","resumen":"1 frase clara","bien":["puntos fuertes"],"mejorar":["qué cambiar; vacío si nada"],"situacion":"1 frase: en qué tarea o parte del reto se trabaja, o por qué no encaja","criterio":"qué criterio de evaluación lo respalda, resumido","bloom":"nivel","tipo_real":"C|P|A"}`;
  btn.disabled=true;evBox(i,"<p class='muted' style='margin:0'>Revisando…</p>");
  try{const r=await sample.json(prompt,{modelTier:"default"});
   const v=["bien","mejorable","incorrecto"].includes(r?.valoracion)?r.valoracion:"mejorable";
   const L={bien:"Está bien redactado",mejorable:"Se puede mejorar",incorrecto:"No es correcto todavía"};
   const li=a=>(Array.isArray(a)?a:[]).map(x=>`<li>${esc(x)}</li>`).join("");
-  evBox(i,`<p class="big" style="color:${v==="bien"?"var(--ok)":"var(--red)"}">${L[v]}</p><p>${esc(r.resumen||"")}</p>${li(r.bien)?`<b>Lo que está bien:</b><ul>${li(r.bien)}</ul>`:""}${li(r.mejorar)?`<b>Lo que mejorar:</b><ul>${li(r.mejorar)}</ul>`:""}<p class="muted" style="margin:4px 0 0">Tipo: ${esc(CPAN[r.tipo_real]||r.tipo_real||"—")} · Bloom: ${esc(r.bloom||"—")}${r.criterio?" · Criterio: "+esc(r.criterio):""}</p>${model(i)}`);
+  evBox(i,`<p class="big" style="color:${v==="bien"?"var(--ok)":"var(--red)"}">${L[v]}</p><p>${esc(r.resumen||"")}</p>${li(r.bien)?`<b>Lo que está bien:</b><ul>${li(r.bien)}</ul>`:""}${li(r.mejorar)?`<b>Lo que mejorar:</b><ul>${li(r.mejorar)}</ul>`:""}${r.situacion?`<p><b>Encaje con la situación:</b> ${esc(r.situacion)}</p>`:""}<p class="muted" style="margin:4px 0 0">Tipo: ${esc(CPAN[r.tipo_real]||r.tipo_real||"—")} · Bloom: ${esc(r.bloom||"—")}${r.criterio?" · Criterio: "+esc(r.criterio):""}</p>${model(i)}`);
  }catch(e){if(e?.code==="not_granted"){sample=null;aiBtn.style.display="none"}localEval(i)}
  finally{btn.disabled=false}
 };
