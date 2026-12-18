@@ -13,7 +13,7 @@
 <meta property="og:locale" content="es_ES">
 <meta name="robots" content="index,follow">
 <meta name="google-site-verification" content="Z30lxAfRZjQxU-UM7zyRnrndJ9ry50yDzFWuKVpHOC4" />
-<meta name="claude:search" content="Página de práctica para aprender a redactar objetivos didácticos de situaciones de aprendizaje de Ciencias Naturales en Educación Primaria. Incluye una guía con la fórmula verbo + contenido + contexto, una pirámide de Bloom con verbos, cuestionarios para detectar errores, clasificar verbos por nivel y objetivos en conceptuales, procedimentales o actitudinales, y situaciones de aprendizaje donde se redactan objetivos a partir de un reto, unas tareas, el saber y los criterios, , se completa lo que les falta y se reciben correcciones. Parece un cuaderno de prácticas corregido con boli rojo.">
+<meta name="claude:search" content="Página de práctica para aprender a redactar objetivos didácticos de situaciones de aprendizaje de Ciencias Naturales en Educación Primaria. Incluye una guía con la fórmula verbo + contenido + contexto, una pirámide de Bloom con verbos, cuestionarios para detectar errores, clasificar verbos por nivel y objetivos en conceptuales, procedimentales o actitudinales, un constructor paso a paso de objetivos y situaciones de aprendizaje donde se redactan objetivos a partir de un reto, unas tareas, el saber y los criterios, , se completa lo que les falta y se reciben correcciones. Parece un cuaderno de prácticas corregido con boli rojo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -94,6 +94,24 @@ section.view{display:none}section.view.on{display:block}
 .steps{border-left:5px solid var(--red)}
 .okb{display:none;min-height:40px;padding:6px 12px;font-size:14.5px;margin-top:8px;margin-right:6px;background:var(--blue);color:#fff}
 .ev ul{margin:.2em 0 .6em;padding-left:1.2em}.ev .big{font-family:"Familjen Grotesk",sans-serif;font-size:20px;font-weight:700;margin:0 0 6px}
+.gstep{border-top:1px solid var(--line);padding:18px 0}
+.gstep h3{display:flex;gap:10px;align-items:center}
+.gstep h3 i{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-size:15px;flex:none}
+.gstep.off{opacity:.4;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button{font-weight:400;border:2px solid transparent;text-align:left}
+.chips button[aria-pressed=true]{border-color:var(--blue);background:light-dark(#e6edff,#1c2a55);font-weight:700}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.types button{text-align:left;font-weight:400;padding:12px 14px;border:2px solid transparent}
+.types button b{display:block;font-size:17px}
+.types button[aria-pressed=true]{border-color:var(--blue);background:light-dark(#e6edff,#1c2a55)}
+.prev{position:sticky;top:62px;z-index:3;background:var(--band);color:#fff;border-radius:14px;padding:16px 18px;font-size:clamp(18px,2.4vw,23px);line-height:1.45;margin:6px 0 4px}
+.prev small{display:block;font-size:13.5px;opacity:.85;margin-bottom:4px}
+.prev .pv{background:var(--hl);color:#16181d;border-radius:6px;padding:1px 6px}
+.prev .pc{background:#fff;color:#16181d;border-radius:6px;padding:1px 6px}
+.prev .px{background:#bcd0ff;color:#0b1f5c;border-radius:6px;padding:1px 6px}
+.prev .ph{opacity:.7;font-style:italic}
+.hint{font-size:14.5px;color:var(--mut);margin:0 0 6px}
 .fixb{display:none;min-height:40px;padding:6px 12px;font-size:14.5px;margin-top:8px;background:var(--red);color:#fff}
 .fix{display:none;margin-top:8px;background:var(--card);border-radius:10px;padding:12px 14px}
 .fix.on{display:block}
@@ -146,7 +164,8 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
  <button role="tab" data-v="errores">1 · Detecta el error</button>
  <button role="tab" data-v="bloom">2 · Nivel de Bloom</button>
  <button role="tab" data-v="cpa">3 · ¿C, P o A?</button>
- <button role="tab" data-v="redacta">4 · Redacta los tuyos</button>
+ <button role="tab" data-v="guiado">4 · Crea paso a paso</button>
+ <button role="tab" data-v="redacta">5 · Escribe libre</button>
 </div></nav>
 
 <main>
@@ -195,8 +214,28 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
  <div id="q-cpa"></div>
 </div></section>
 
+<section class="view band" id="guiado"><div class="wrap">
+ <h2>Crea un objetivo paso a paso</h2>
+ <p>Elige una pieza en cada paso y el objetivo se monta solo arriba. Puedes cambiar cualquier pieza o escribir la tuya.</p>
+ <div class="prev" id="g-prev" aria-live="polite"></div>
+ <div class="gstep"><h3><i>1</i>Elige la situación de aprendizaje</h3><div class="chips" id="g-sc"></div><p id="g-reto" class="muted"></p></div>
+ <div class="gstep"><h3><i>2</i>¿Qué tipo de objetivo quieres crear?</h3><div class="types" id="g-ty">
+  <button data-t="C" aria-pressed="false"><b>Conceptual</b>Qué tienen que saber: conceptos e ideas.</button>
+  <button data-t="P" aria-pressed="false"><b>Procedimental</b>Qué tienen que saber hacer: destrezas.</button>
+  <button data-t="A" aria-pressed="false"><b>Actitudinal</b>Cómo tienen que ser o actuar: actitudes y hábitos.</button>
+ </div></div>
+ <div class="gstep off" id="gs3"><h3><i>3</i>Elige el verbo: qué hará el alumnado</h3><p class="hint">Siempre en infinitivo. El nivel de Bloom aparece entre paréntesis.</p><div class="chips" id="g-v"></div></div>
+ <div class="gstep off" id="gs4"><h3><i>4</i>Elige el contenido: qué aprenden</h3><p class="hint">Sale del saber básico. Elige uno y retócalo si quieres.</p><div class="chips" id="g-c"></div><label for="g-ci" class="hint">O escríbelo tú:</label><input id="g-ci" placeholder="p. ej. las partes de una planta"></div>
+ <div class="gstep off" id="gs5"><h3><i>5</i>Elige el contexto: dónde o cómo lo demuestran</h3><p class="hint">Sale del reto o de las tareas de la situación.</p><div class="chips" id="g-x"></div><label for="g-xi" class="hint">O escríbelo tú:</label><input id="g-xi" placeholder="p. ej. a partir de la observación del patio"></div>
+ <div class="gstep off" id="gs6"><h3><i>6</i>Léelo en voz alta y compruébalo</h3>
+  <div class="row" style="margin-top:0"><button class="sec" id="g-ok">¿Está bien?</button><button id="g-ex">Ver un ejemplo</button><button id="g-sv">Guardar</button><button class="pri" id="g-new">Crear otro</button></div>
+  <div class="fb res" id="g-out" aria-live="polite"></div>
+ </div>
+</div></section>
+
 <section class="view band" id="redacta"><div class="wrap">
- <h2>Redacta tus objetivos</h2>
+ <h2>Escribe tus objetivos libremente</h2>
+ <p class="muted">¿Te cuesta empezar? Usa antes la pestaña <b>4 · Crea paso a paso</b>.</p>
  <p>Elige una situación de aprendizaje, lee qué se plantea, el reto, las tareas, el saber y los criterios, y escribe un objetivo conceptual, uno procedimental y uno actitudinal. Mientras escribes verás comprobaciones automáticas; después pide la corrección o compara con el ejemplo.</p>
  <div class="scen" id="scen"></div>
  <div class="ctx">
@@ -581,6 +620,67 @@ Responde SOLO con JSON con esta forma:
   if(e?.code==="not_granted")aiBtn.style.display="none";
  }finally{aiBtn.disabled=false}
 };
+/* guided */
+const GD={
+ helado:{C:["los cambios de estado del agua (fusión, solidificación y evaporación)","qué materiales son conductores y cuáles aislantes del calor","la relación entre el calor y los cambios de estado"],P:["materiales del entorno en conductores y aislantes del calor","la temperatura del agua con un termómetro","cuánto tarda en derretirse un cubito en distintos recipientes"],A:["el uso responsable de la energía en casa","las normas de seguridad al trabajar con agua caliente","el trabajo en equipo"],X:["a partir de experimentos sencillos con hielo y agua en el aula","registrando los datos en una tabla","en situaciones cotidianas, como conservar un helado en una excursión","durante la construcción de una nevera casera"]},
+ plantas:{C:["las partes de una planta y su función","cómo obtienen energía las plantas","cómo se reproducen las plantas"],P:["las plantas según su tipo de tallo y de hoja","las partes de hojas, tallos y flores","las semejanzas y diferencias entre dos plantas"],A:["las plantas del entorno escolar","el cuidado del jardín del colegio","el trabajo en pareja"],X:["a partir de la observación de las plantas del patio del colegio","utilizando una lupa y una clave sencilla","para elaborar una guía ilustrada de las plantas del patio","durante la salida al patio"]},
+ botella:{C:["los factores bióticos y abióticos de un ecosistema","cómo se mantiene el equilibrio de un ecosistema","la importancia de la biodiversidad"],P:["los cambios de un terrario a lo largo del tiempo","qué ocurre en un ecosistema al cambiar un factor","un ecosistema en miniatura"],A:["la biodiversidad de los ecosistemas cercanos","los seres vivos del terrario","el trabajo en equipo"],X:["a partir de la observación de un terrario durante varias semanas","registrando los cambios en un cuaderno de campo","en ecosistemas cercanos, como un parque o un río","durante la exposición final a la clase"]},
+ planeta:{C:["buenos y malos usos de los recursos naturales","las consecuencias de la actividad humana en los ecosistemas","medidas para ahorrar agua y energía"],P:["el consumo de agua, luz y residuos del colegio","los datos de consumo en gráficos sencillos","una campaña con medidas sostenibles"],A:["hábitos de reciclaje y ahorro de agua y energía","los recursos naturales del planeta","las propuestas de los compañeros"],X:["a partir de los datos recogidos en el colegio","mediante la elaboración de una campaña para el barrio","en el día a día del colegio y de casa","durante el debate en clase"]},
+ palanca:{C:["las fuerzas de contacto y a distancia","los efectos de las fuerzas sobre los objetos","las máquinas simples y su utilidad"],P:["la fuerza necesaria para mover un objeto con y sin máquina simple","una maqueta de una máquina simple","palancas, poleas y planos inclinados"],A:["el trabajo en equipo","las normas de uso del material","las ideas de los compañeros"],X:["a partir de ejemplos de objetos de la vida cotidiana","mediante experimentos sencillos con una regla y una goma","utilizando un dinamómetro","durante la construcción de maquetas en equipo"]},
+ cuerpo:{C:["las funciones de nutrición, relación y reproducción","los principales órganos de cada función vital","la relación entre las funciones vitales y los hábitos de salud"],P:["los órganos del cuerpo humano en una silueta","sus hábitos de desayuno, ejercicio y sueño","un manual con consejos de salud"],A:["la importancia de una alimentación variada y equilibrada","el descanso y el ejercicio físico","el propio cuerpo y el de los demás"],X:["a partir de una silueta del cuerpo humano","registrando sus hábitos durante una semana","en relación con los hábitos de la vida cotidiana","para elaborar un manual del cuerpo humano"]},
+ cambios:{C:["los cambios reversibles e irreversibles de la materia","qué ocurre al fundir, congelar, tostar o quemar","los procesos que transforman un material"],P:["los cambios en reversibles e irreversibles","los cambios observados en un material","si un cambio es reversible mediante un experimento"],A:["las normas de seguridad en el laboratorio","el cuidado del material","el trabajo en equipo"],X:["a partir de experimentos sencillos en el taller de cocina del aula","en situaciones cotidianas como cocinar, congelar o quemar","registrando los resultados en una tabla","para elaborar un mural clasificador"]}
+};
+const GV={C:[["Identificar",0],["Nombrar",0],["Describir",0],["Localizar",0],["Explicar",1],["Diferenciar",3]],P:[["Observar",1],["Clasificar",1],["Comparar",1],["Medir",2],["Registrar",2],["Construir",5],["Comprobar",4],["Analizar",3]],A:[["Valorar",-1],["Respetar",-1],["Cuidar",-1],["Apreciar",-1],["Adoptar",-1],["Mostrar interés por",-1]]};
+const g={sc:null,t:null,v:"",c:"",x:""};
+const gEl=id=>document.getElementById(id);
+const GSC=SC.filter(x=>x.id!=="libre");
+gEl("g-sc").innerHTML=GSC.map(x=>`<button data-id="${x.id}" aria-pressed="false">${esc(x.t)} <span class="muted">· ${esc(x.c)}</span></button>`).join("");
+const chips=(el,list,sel,fn)=>{el.innerHTML=list.map((x,k)=>`<button data-k="${k}" aria-pressed="${x[0]===sel}">${esc(x[0])}${x[1]?` <span class="muted">(${esc(x[1])})</span>`:""}</button>`).join("");el.querySelectorAll("button").forEach(b=>b.onclick=()=>fn(list[+b.dataset.k][0]))};
+const gText=()=>{const c=g.c.trim(),x=g.x.trim();return g.v&&c?(g.v+" "+c+(x?" "+x:"")+"."):""};
+const gDraw=()=>{
+ gEl("g-sc").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===g.sc));
+ gEl("g-ty").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===g.t));
+ const sc=GSC.find(x=>x.id===g.sc),d=GD[g.sc];
+ gEl("g-reto").innerHTML=sc&&SA[g.sc]?`<b>Reto:</b> ${esc(SA[g.sc].r)}<br><b>Saber básico:</b> ${esc(sc.s)}`:"";
+ const ready=sc&&g.t;
+ ["gs3","gs4","gs5"].forEach(id=>gEl(id).classList.toggle("off",!ready));
+ gEl("gs6").classList.toggle("off",!gText());
+ if(ready){
+  chips(gEl("g-v"),GV[g.t].map(([v,l])=>[v,l>=0?LV[l].n:""]),g.v,v=>{g.v=v;gDraw()});
+  chips(gEl("g-c"),d[g.t].map(x=>[x]),g.c,c=>{g.c=c;gEl("g-ci").value=c;gDraw()});
+  chips(gEl("g-x"),d.X.map(x=>[x]),g.x,x=>{g.x=x;gEl("g-xi").value=x;gDraw()});
+ }
+ const ph=(cls,val,h)=>val?`<span class="${cls}">${esc(val)}</span>`:`<span class="ph">${h}</span>`;
+ gEl("g-prev").innerHTML=`<small>Tu objetivo${g.t?" "+CPAN[g.t].toLowerCase():""}</small>${ph("pv",g.v,"[verbo]")} ${ph("pc",g.c.trim(),"[contenido]")} ${ph("px",g.x.trim(),"[contexto]")}.`;
+ store.set("guided",g);
+};
+gEl("g-sc").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(g.sc!==b.dataset.id){g.sc=b.dataset.id;g.c="";g.x="";gEl("g-ci").value="";gEl("g-xi").value="";gEl("g-out").classList.remove("on")}gDraw()});
+gEl("g-ty").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(g.t!==b.dataset.t){g.t=b.dataset.t;g.v="";g.c="";gEl("g-ci").value="";gEl("g-out").classList.remove("on")}gDraw()});
+gEl("g-ci").oninput=e=>{g.c=e.target.value;gDraw()};
+gEl("g-xi").oninput=e=>{g.x=e.target.value;gDraw()};
+const gOut=h=>{gEl("g-out").innerHTML=`<div class="ev">${h}</div>`;gEl("g-out").classList.add("on")};
+gEl("g-ex").onclick=()=>{const sc=SC.find(x=>x.id===g.sc);const m=(sc.m||[]).filter(x=>x[0].startsWith(g.t));gOut(`<b>Ejemplo${m.length>1?"s":""} de objetivo ${CPAN[g.t].toLowerCase()} para esta situación:</b>${m.map(x=>`<p style="margin:6px 0 0">${esc(x[2])}</p>`).join("")||"<p>No hay ejemplo de este tipo.</p>"}`)};
+gEl("g-sv").onclick=()=>{const t=gText();if(!t)return;mine.push({t:g.t,x:t,s:SC.find(x=>x.id===g.sc).t});store.set("mine",mine);drawMine();gOut(`<p style="margin:0"><b>Guardado.</b> Lo tienes en «Mis objetivos guardados», en la pestaña 5.</p>`)};
+gEl("g-new").onclick=()=>{g.v="";g.c="";g.x="";gEl("g-ci").value="";gEl("g-xi").value="";gEl("g-out").classList.remove("on");gDraw();gEl("g-ty").scrollIntoView({block:"center"})};
+gEl("g-ok").onclick=async()=>{const t=gText();if(!t)return;const sc=SC.find(x=>x.id===g.sc),sa=SA[g.sc];
+ const selfq=`<b>Compruébalo tú:</b><ul><li>¿El verbo tiene sentido con el contenido? Léelo en voz alta.</li><li>¿Podrías observar o medir si un alumno lo ha conseguido?</li><li>¿Se trabaja de verdad en la tarea o el reto que has elegido como contexto?</li><li>¿Es adecuado para ${esc(sc.c)}?</li></ul>`;
+ if(!sample){gOut(`<p class="big" style="color:var(--ok)">La estructura es correcta</p><p>Tiene verbo en infinitivo de tipo ${esc(CPAN[g.t].toLowerCase())}, contenido del saber básico y contexto de la situación.</p>${selfq}<p class="muted" style="margin:0">Para una revisión que entienda el sentido de la frase, usa la versión de la web en Claude.</p>`);return}
+ gEl("g-ok").disabled=true;gOut("<p class='muted' style='margin:0'>Revisando…</p>");
+ const prompt=`Eres profesor/a de Didáctica de las Ciencias en el grado de Maestro en Educación Primaria (España, LOMLOE). Una estudiante ha montado este objetivo didáctico ${CPAN[g.t].toLowerCase()} eligiendo verbo, contenido y contexto: "${t}"
+Curso: ${sc.c}. Situación: ${sa.p} Reto: ${sa.r} Tareas: ${sa.t.join(" | ")}
+Saber básico: ${sc.s}
+Criterios de evaluación: ${sc.k.map(k=>CRIT[k]).join(" ")}
+Di si está bien, con tono cercano y en pocas palabras. Comprueba sobre todo que el verbo tenga sentido con el contenido, que sea observable, que encaje con la situación y el tipo, y que la frase suene natural. Si está bien, dilo claramente.
+Responde SOLO con JSON: {"valoracion":"bien|mejorable|incorrecto","resumen":"1 frase","mejorar":["qué cambiar; vacío si nada"],"propuesta":"versión mejorada, o vacía si ya está bien"}`;
+ try{const r=await sample.json(prompt,{modelTier:"default"});const v=["bien","mejorable","incorrecto"].includes(r?.valoracion)?r.valoracion:"mejorable";
+  const L={bien:"¡Está bien!",mejorable:"Casi: se puede mejorar",incorrecto:"Todavía no"};
+  const li=(Array.isArray(r.mejorar)?r.mejorar:[]).map(x=>`<li>${esc(x)}</li>`).join("");
+  gOut(`<p class="big" style="color:${v==="bien"?"var(--ok)":"var(--red)"}">${L[v]}</p><p>${esc(r.resumen||"")}</p>${li?`<ul>${li}</ul>`:""}${r.propuesta?`<div class="better" style="border-left:4px solid var(--ok);padding-left:10px"><b>Propuesta:</b> ${esc(r.propuesta)}</div>`:""}`);
+ }catch(e){if(e?.code==="not_granted"){sample=null;aiBtn.style.display="none"}gOut(`<p class="big" style="color:var(--ok)">La estructura es correcta</p>${selfq}`)}
+ finally{gEl("g-ok").disabled=false}
+};
+{const sv=store.get("guided",null);if(sv&&GD[sv.sc]){Object.assign(g,sv);gEl("g-ci").value=g.c||"";gEl("g-xi").value=g.x||""}else g.sc="plantas"}
+gDraw();
 }
 </script>
 </body>
